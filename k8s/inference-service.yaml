@@ -1,0 +1,19 @@
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: churn-predictor
+  namespace: churn-model
+spec:
+  predictor:
+    serviceAccountName: sa-s3-access # Required so the kserve can authenticate to aws account where the model is stored in s3
+    model:
+      modelFormat:
+        name: sklearn
+      storageUri: "s3://abhay-mlops-bucket/models/"
+      resources:
+        requests:
+          cpu: "100m"
+          memory: "512Mi"
+        limits:
+          cpu: "1"
+          memory: "1Gi"
