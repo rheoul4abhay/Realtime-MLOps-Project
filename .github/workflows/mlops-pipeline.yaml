@@ -1,0 +1,59 @@
+name: MLOps Churn Model Pipeline
+
+on:
+    push:
+        branches: [main]
+    workflow_dispatch:
+
+env:
+    AWS_REGION: ap-south-1
+    S3_BUCKET: ${{ secrets.S3_BUCKET_NAME }}
+
+jobs:
+    train-and-deploy:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write # Required to push commits
+        
+        steps:
+        - name: Checkout code
+          uses: actions/checkout@v3
+        
+        - name: Set up Python
+          uses: actions/setup-python@v4
+          with: 
+            python-version: '3.11'
+
+        - name: Install dependencies
+          run: |
+            pip install -r requirements.txt
+        
+        - name: Generate dataset
+          run: python generate_data.py
+        
+        - name: Train model
+          run: python train.py
+        
+        - name: Configure AWS Credentials
+          uses: aws-actions/configure-aws-credentials@v2
+          with:
+            role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+            aws-region: ${{ env.AWS_REGION }}
+
+        - name: Push model to S3
+          run: |
+            aws s3 cp models/churn_model.pkl s3://${{ env.S3_BUCKET }}/models/churn_model.pkl
+            echo "Model pushed to S3 successfully"
+        
+        - name: Update inference.yaml with S3 model path
+          run: |
+            MODEL_URI="s3://${{ env.S3_BUCKET }}/models/churn_model.pkl"
+            sed -i "s|storageUri: .*|storageUri: $MODEL_URI|g" k8s/inference.yaml
+        
+        - name: Commit updated inference.yaml
+          run: |
+            git config --local user.email "actions@github.com"
+            git config --local user.name "GitHub Actions"
+            git add k8s/inference.yaml
+            git commit -m "Update inference.yaml with new model path [skip ci]" || echo "No changes to commit"
+            git push || echo "No changes to push"
