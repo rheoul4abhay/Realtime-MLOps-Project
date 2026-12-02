@@ -7,7 +7,7 @@ on:
 
 env:
     AWS_REGION: ap-south-1
-    S3_BUCKET: ${{ secrets.S3_BUCKET_NAME }}
+    S3_BUCKET: ${{ vars.S3_BUCKET_NAME }}
 
 jobs:
     train-and-deploy:
@@ -43,16 +43,9 @@ jobs:
 
         - name: Push model to S3
           run: |
-            echo "Bucket Name: [${S3_BUCKET}]"
-
-            DESTINATION="s3://${S3_BUCKET}/models/churn_model.pkl"
-
-            echo "Destination: [${DESTINATION}]"
-
-            aws s3 cp "models/churn_model.pkl" "${DESTINATION}"
-
-            echo "Model pushed to S3 successfully"
-
+              aws s3 cp models/churn_model.pkl s3://${{ env.S3_BUCKET }}/models/churn_model.pkl
+              echo "Model pushed to S3 successfully"
+        
         - name: Update inference.yaml with S3 model path
           run: |
             MODEL_URI="s3://${{ env.S3_BUCKET }}/models/churn_model.pkl"
