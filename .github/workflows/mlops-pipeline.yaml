@@ -49,12 +49,12 @@ jobs:
         - name: Update inference.yaml with S3 model path
           run: |
             MODEL_URI="s3://${{ env.S3_BUCKET }}/models/churn_model.pkl"
-            sed -i "s|storageUri: .*|storageUri: $MODEL_URI|g" k8s/inference.yaml
+            sed -i "s|storageUri: .*|storageUri: $MODEL_URI|g" k8s/inference-service.yaml
         
         - name: Commit updated inference.yaml
           run: |
             git config --local user.email "actions@github.com"
             git config --local user.name "GitHub Actions"
             git add k8s/inference.yaml
-            git commit -m "Update inference.yaml with new model path [skip ci]" || echo "No changes to commit"
+            git commit -m "Update inference-service.yaml with new model path [skip ci]" || echo "No changes to commit"
             git push || echo "No changes to push"
