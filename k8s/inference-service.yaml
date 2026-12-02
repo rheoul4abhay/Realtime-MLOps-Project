@@ -9,7 +9,7 @@ spec:
     model:
       modelFormat:
         name: sklearn
-      storageUri: "s3://abhay-mlops-bucket/models/"
+      storageUri: s3://abhay-mlops-bucket/models/churn_model.pkl
       resources:
         requests:
           cpu: "100m"
