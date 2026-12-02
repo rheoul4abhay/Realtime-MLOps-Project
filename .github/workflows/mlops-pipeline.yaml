@@ -2,7 +2,7 @@ name: MLOps Churn Model Pipeline
 
 on:
     push:
-        branches: [main]
+        branches: [cicd]
     workflow_dispatch:
 
 env:
