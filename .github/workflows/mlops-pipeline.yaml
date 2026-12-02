@@ -9,6 +9,9 @@ env:
     AWS_REGION: ap-south-1
     S3_BUCKET: ${{ secrets.S3_BUCKET_NAME }}
 
+permissions:
+  id-token: write
+  contents: read
 jobs:
     train-and-deploy:
         runs-on: ubuntu-latest
