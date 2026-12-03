@@ -1,0 +1,6 @@
+outs:
+- md5: 587637acbce6eca8b618728d763320a8
+  size: 1035093
+  hash: md5
+  path: churn_model.pkl
+  isexec: true
